@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block title %}Checkout — Newawear{% endblock %}
+
+{% block content %}
+<div class="nw-page-header">
+  <div class="container text-center">
+    <p class="nw-section-eyebrow">Final Step</p>
+    <h1 class="nw-page-title">Checkout</h1>
+  </div>
+</div>
+
+<div class="container py-5">
+  <div class="row g-4">
+    <!-- Order Review -->
+    <div class="col-lg-7">
+      <div class="nw-checkout-card">
+        <h5 class="nw-checkout-section-title"><i class="bi bi-bag-heart me-2"></i>Order Review</h5>
+        {% for item in items %}
+        <div class="nw-checkout-item">
+          <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}" class="nw-checkout-item-img">
+          <div class="flex-grow-1">
+            <p class="nw-checkout-item-name">{{ item.product.name }}</p>
+            <p class="nw-checkout-item-meta">Qty: {{ item.quantity }} × NPR {{ "%.0f"|format(item.product.price) }}</p>
+          </div>
+          <span class="nw-checkout-item-price">NPR {{ "%.0f"|format(item.subtotal) }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Payment Summary -->
+    <div class="col-lg-5">
+      <div class="nw-order-summary">
+        <h5 class="nw-summary-title">Payment Summary</h5>
+        <div class="nw-summary-row">
+          <span>Subtotal</span>
+          <span>NPR {{ "%.0f"|format(total) }}</span>
+        </div>
+        <div class="nw-summary-row">
+          <span>VAT (13%)</span>
+          <span>NPR {{ "%.0f"|format(tax) }}</span>
+        </div>
+        <div class="nw-summary-row">
+          <span>Shipping</span>
+          <span>{% if total >= 3000 %}<span class="text-success">Free</span>{% else %}NPR 150{% endif %}</span>
+        </div>
+        <hr class="nw-summary-divider">
+        <div class="nw-summary-row nw-summary-grand">
+          <span>Grand Total</span>
+          <span>NPR {{ "%.0f"|format(grand_total) }}</span>
+        </div>
+
+        <!-- eSewa Payment Button -->
+        <div class="nw-esewa-wrap mt-4">
+          <p class="nw-esewa-info text-center mb-3">
+            <i class="bi bi-shield-lock-fill me-1"></i>
+            Secure payment via eSewa
+          </p>
+          <form method="POST" action="{{ url_for('esewa_pay') }}">
+            <button type="submit" class="btn nw-btn-esewa w-100 btn-lg">
+              <span class="nw-esewa-logo">eSewa</span>
+              Pay NPR {{ "%.0f"|format(grand_total) }}
+            </button>
+          </form>
+        </div>
+
+        <div class="nw-esewa-test-note mt-3 p-3">
+          <p class="mb-1"><strong>🧪 Test Mode</strong></p>
+          <p class="mb-0 small">Use eSewa test credentials:<br>
+          ID: <code>9806800001</code> | MPIN: <code>mpin</code> | Token: <code>123456</code></p>
+        </div>
+
+        <a href="{{ url_for('cart_view') }}" class="btn nw-btn-outline w-100 mt-3">
+          <i class="bi bi-arrow-left me-2"></i>Back to Cart
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

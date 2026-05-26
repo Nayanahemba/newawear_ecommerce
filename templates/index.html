@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+{% block title %}Newawear — Traditional Newari Boutique{% endblock %}
+
+{% block content %}
+
+<!-- ===== HERO ===== -->
+<section class="nw-hero">
+  <div class="nw-hero-overlay"></div>
+  <div class="container nw-hero-content text-center">
+    <p class="nw-hero-eyebrow">Rooted in Tradition</p>
+    <h1 class="nw-hero-title">Wear the Soul<br><em>of Nepal</em></h1>
+    <p class="nw-hero-sub">Handcrafted Newari dresses celebrating centuries of culture, worn by queens and crafted for you.</p>
+    <div class="d-flex justify-content-center gap-3 flex-wrap mt-4">
+      <a href="{{ url_for('products') }}" class="btn nw-btn-primary btn-lg px-5">Explore Collection</a>
+      <a href="{{ url_for('products') }}?category=Sari" class="btn nw-btn-ghost btn-lg px-5">Shop Saris</a>
+    </div>
+  </div>
+  <div class="nw-hero-scroll">
+    <span></span><span></span><span></span>
+  </div>
+</section>
+
+<!-- ===== MARQUEE STRIP ===== -->
+<div class="nw-marquee">
+  <div class="nw-marquee-track">
+    <span>Haku Patasi</span><span>✦</span>
+    <span>Dhaka Weave</span><span>✦</span>
+    <span>Handcrafted in Nepal</span><span>✦</span>
+    <span>Traditional Elegance</span><span>✦</span>
+    <span>Newari Heritage</span><span>✦</span>
+    <span>Haku Patasi</span><span>✦</span>
+    <span>Dhaka Weave</span><span>✦</span>
+    <span>Handcrafted in Nepal</span><span>✦</span>
+    <span>Traditional Elegance</span><span>✦</span>
+    <span>Newari Heritage</span><span>✦</span>
+  </div>
+</div>
+
+<!-- ===== FEATURED PRODUCTS ===== -->
+<section class="nw-section py-6">
+  <div class="container">
+    <div class="nw-section-header text-center mb-5">
+      <p class="nw-section-eyebrow">Curated for You</p>
+      <h2 class="nw-section-title">Featured Pieces</h2>
+    </div>
+    <div class="row g-4">
+      {% for product in featured %}
+      <div class="col-sm-6 col-lg-3">
+        <div class="nw-card h-100">
+          <a href="{{ url_for('product_detail', pid=product.id) }}" class="nw-card-img-wrap">
+            <img src="{{ product.image_url }}" alt="{{ product.name }}" class="nw-card-img">
+            {% if product.stock == 0 %}
+            <span class="nw-badge-oos">Out of Stock</span>
+            {% elif product.stock <= 5 %}
+            <span class="nw-badge-low">Only {{ product.stock }} left</span>
+            {% endif %}
+          </a>
+          <div class="nw-card-body">
+            <p class="nw-card-cat">{{ product.category }}</p>
+            <h3 class="nw-card-name">
+              <a href="{{ url_for('product_detail', pid=product.id) }}">{{ product.name }}</a>
+            </h3>
+            <p class="nw-card-price">NPR {{ "%.0f"|format(product.price) }}</p>
+            <button class="btn nw-btn-cart w-100 mt-auto
+              {% if product.stock == 0 %}disabled{% endif %}"
+              data-product-id="{{ product.id }}"
+              {% if product.stock == 0 %}disabled{% endif %}>
+              {% if product.stock == 0 %}
+                <i class="bi bi-x-circle me-1"></i> Out of Stock
+              {% else %}
+                <i class="bi bi-bag-plus me-1"></i> Add to Cart
+              {% endif %}
+            </button>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="text-center mt-5">
+      <a href="{{ url_for('products') }}" class="btn nw-btn-outline px-5">View All Products</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CULTURE BANNER ===== -->
+<section class="nw-culture-banner py-6">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-5">
+        <div class="nw-culture-img-wrap">
+          <img src="https://images.unsplash.com/photo-1588421357574-87938a86fa28?w=600&q=80" alt="Newari culture" class="nw-culture-img">
+          <div class="nw-culture-img-deco"></div>
+        </div>
+      </div>
+      <div class="col-lg-7">
+        <p class="nw-section-eyebrow">Our Story</p>
+        <h2 class="nw-section-title mb-3">Woven with Heritage,<br><em>Worn with Pride</em></h2>
+        <p class="nw-body-text mb-3">
+          The Newars of Kathmandu Valley have cultivated one of the world's most intricate textile traditions for over a thousand years. The Haku Patasi — black sari with red borders — is not merely clothing; it is identity, celebration, and living history.
+        </p>
+        <p class="nw-body-text">
+          At Newawear, we work directly with artisan weavers in Bhaktapur and Patan to bring you authentic, hand-loomed garments that honor every thread of that tradition.
+        </p>
+        <a href="{{ url_for('products') }}" class="btn nw-btn-primary mt-3 px-5">Discover the Collection</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CATEGORIES ===== -->
+<section class="nw-section py-6">
+  <div class="container">
+    <div class="nw-section-header text-center mb-5">
+      <p class="nw-section-eyebrow">Browse by Category</p>
+      <h2 class="nw-section-title">Shop the Collection</h2>
+    </div>
+    <div class="row g-3">
+      {% set cat_icons = {'Sari': 'bi-gem', 'Blouse': 'bi-stars', 'Kurta': 'bi-flower1', 'Set': 'bi-gift', 'Accessories': 'bi-award', 'Menswear': 'bi-person-badge', 'Traditional': 'bi-house-heart'} %}
+      {% for cat in categories %}
+      <div class="col-6 col-md-4 col-lg-3">
+        <a href="{{ url_for('products') }}?category={{ cat }}" class="nw-cat-card">
+          <i class="bi {{ cat_icons.get(cat, 'bi-tag') }} nw-cat-icon"></i>
+          <span class="nw-cat-name">{{ cat }}</span>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ===== FEATURES STRIP ===== -->
+<section class="nw-features py-5">
+  <div class="container">
+    <div class="row g-4 text-center">
+      <div class="col-6 col-md-3">
+        <i class="bi bi-hand-thumbs-up nw-feat-icon"></i>
+        <p class="nw-feat-text">100% Authentic<br>Handwoven</p>
+      </div>
+      <div class="col-6 col-md-3">
+        <i class="bi bi-truck nw-feat-icon"></i>
+        <p class="nw-feat-text">Free Shipping<br>above NPR 3000</p>
+      </div>
+      <div class="col-6 col-md-3">
+        <i class="bi bi-arrow-repeat nw-feat-icon"></i>
+        <p class="nw-feat-text">Easy 14-Day<br>Returns</p>
+      </div>
+      <div class="col-6 col-md-3">
+        <i class="bi bi-shield-check nw-feat-icon"></i>
+        <p class="nw-feat-text">Secure eSewa<br>Payments</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

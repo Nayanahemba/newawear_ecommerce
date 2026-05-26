@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.name }} — Newawear{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb nw-breadcrumb">
+      <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+      <li class="breadcrumb-item"><a href="{{ url_for('products') }}">Shop</a></li>
+      <li class="breadcrumb-item active">{{ product.name }}</li>
+    </ol>
+  </nav>
+
+  <div class="row g-5 align-items-start">
+    <!-- Image -->
+    <div class="col-lg-6">
+      <div class="nw-product-img-wrap">
+        <img src="{{ product.image_url }}" alt="{{ product.name }}" class="nw-product-img">
+        {% if product.stock == 0 %}
+        <div class="nw-product-oos-overlay"><span>Out of Stock</span></div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Details -->
+    <div class="col-lg-6">
+      <p class="nw-card-cat mb-1">{{ product.category }}</p>
+      <h1 class="nw-product-title">{{ product.name }}</h1>
+      <p class="nw-product-price">NPR {{ "%.0f"|format(product.price) }}</p>
+
+      <!-- Stock indicator -->
+      <div class="nw-stock-status mb-4 {% if product.stock == 0 %}oos{% elif product.stock <= 5 %}low{% else %}ok{% endif %}">
+        {% if product.stock == 0 %}
+          <i class="bi bi-x-circle-fill me-2"></i>Out of Stock
+        {% elif product.stock <= 5 %}
+          <i class="bi bi-exclamation-circle-fill me-2"></i>Only {{ product.stock }} left in stock!
+        {% else %}
+          <i class="bi bi-check-circle-fill me-2"></i>In Stock ({{ product.stock }} available)
+        {% endif %}
+      </div>
+
+      <p class="nw-body-text mb-4">{{ product.description }}</p>
+
+      <div class="d-flex align-items-center gap-3 mb-4">
+        <label class="nw-qty-label">Qty</label>
+        <div class="nw-qty-control">
+          <button class="nw-qty-btn" id="qty-minus" {% if product.stock == 0 %}disabled{% endif %}>−</button>
+          <input type="number" id="qty-input" value="1" min="1" max="{{ product.stock }}" class="nw-qty-input" {% if product.stock == 0 %}disabled{% endif %}>
+          <button class="nw-qty-btn" id="qty-plus" {% if product.stock == 0 %}disabled{% endif %}>+</button>
+        </div>
+      </div>
+
+      <button id="add-to-cart-btn" class="btn nw-btn-primary btn-lg w-100 mb-3
+        {% if product.stock == 0 %}disabled{% endif %}"
+        data-product-id="{{ product.id }}"
+        {% if product.stock == 0 %}disabled{% endif %}>
+        {% if product.stock == 0 %}
+          <i class="bi bi-x-circle me-2"></i>Out of Stock
+        {% else %}
+          <i class="bi bi-bag-plus me-2"></i>Add to Cart
+        {% endif %}
+      </button>
+      <a href="{{ url_for('cart_view') }}" class="btn nw-btn-outline btn-lg w-100">
+        <i class="bi bi-bag-heart me-2"></i>View Cart
+      </a>
+
+      <div class="nw-product-meta mt-4">
+        <span><i class="bi bi-tag me-1"></i>{{ product.category }}</span>
+        <span><i class="bi bi-truck me-1"></i>Free shipping over NPR 3000</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Related Products -->
+  {% if related %}
+  <div class="mt-6">
+    <h2 class="nw-section-title text-center mb-4">You Might Also Like</h2>
+    <div class="row g-4">
+      {% for p in related %}
+      <div class="col-sm-6 col-lg-4">
+        <div class="nw-card h-100">
+          <a href="{{ url_for('product_detail', pid=p.id) }}" class="nw-card-img-wrap">
+            <img src="{{ p.image_url }}" alt="{{ p.name }}" class="nw-card-img">
+          </a>
+          <div class="nw-card-body">
+            <p class="nw-card-cat">{{ p.category }}</p>
+            <h3 class="nw-card-name"><a href="{{ url_for('product_detail', pid=p.id) }}">{{ p.name }}</a></h3>
+            <p class="nw-card-price">NPR {{ "%.0f"|format(p.price) }}</p>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const maxStock = {{ product.stock }};
+  const qtyInput = document.getElementById('qty-input');
+  const minusBtn = document.getElementById('qty-minus');
+  const plusBtn  = document.getElementById('qty-plus');
+  const addBtn   = document.getElementById('add-to-cart-btn');
+
+  if (minusBtn) minusBtn.addEventListener('click', () => {
+    let v = parseInt(qtyInput.value);
+    if (v > 1) qtyInput.value = v - 1;
+  });
+  if (plusBtn) plusBtn.addEventListener('click', () => {
+    let v = parseInt(qtyInput.value);
+    if (v < maxStock) qtyInput.value = v + 1;
+  });
+  if (addBtn && maxStock > 0) {
+    addBtn.addEventListener('click', () => {
+      const qty = parseInt(qtyInput.value) || 1;
+      addToCart({{ product.id }}, qty);
+    });
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Shop — Newawear{% endblock %}
+
+{% block content %}
+<div class="nw-page-header">
+  <div class="container text-center">
+    <p class="nw-section-eyebrow">Browse All</p>
+    <h1 class="nw-page-title">Our Collection</h1>
+  </div>
+</div>
+
+<div class="container py-5">
+
+  <!-- Filters -->
+  <div class="nw-filter-bar d-flex flex-wrap align-items-center gap-3 mb-5">
+    <form class="d-flex nw-search-form flex-grow-1" action="{{ url_for('products') }}" method="get">
+      <input type="hidden" name="category" value="{{ selected_cat }}">
+      <input type="search" name="search" class="form-control nw-search-input" placeholder="Search for a piece..." value="{{ search }}">
+      <button class="btn nw-btn-primary ms-2" type="submit"><i class="bi bi-search"></i></button>
+    </form>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{{ url_for('products') }}" class="nw-filter-pill {% if not selected_cat %}active{% endif %}">All</a>
+      {% for cat in categories %}
+      <a href="{{ url_for('products') }}?category={{ cat }}" class="nw-filter-pill {% if selected_cat == cat %}active{% endif %}">{{ cat }}</a>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% if products %}
+  <p class="nw-result-count mb-4">{{ products|length }} piece{{ 's' if products|length != 1 }} found</p>
+  <div class="row g-4">
+    {% for product in products %}
+    <div class="col-sm-6 col-lg-4 col-xl-3">
+      <div class="nw-card h-100">
+        <a href="{{ url_for('product_detail', pid=product.id) }}" class="nw-card-img-wrap">
+          <img src="{{ product.image_url }}" alt="{{ product.name }}" class="nw-card-img">
+          {% if product.stock == 0 %}
+          <span class="nw-badge-oos">Out of Stock</span>
+          {% elif product.stock <= 5 %}
+          <span class="nw-badge-low">Only {{ product.stock }} left</span>
+          {% endif %}
+        </a>
+        <div class="nw-card-body">
+          <p class="nw-card-cat">{{ product.category }}</p>
+          <h3 class="nw-card-name">
+            <a href="{{ url_for('product_detail', pid=product.id) }}">{{ product.name }}</a>
+          </h3>
+          <p class="nw-card-price">NPR {{ "%.0f"|format(product.price) }}</p>
+          <button class="btn nw-btn-cart w-100 mt-auto add-to-cart-btn
+            {% if product.stock == 0 %}disabled{% endif %}"
+            data-product-id="{{ product.id }}"
+            {% if product.stock == 0 %}disabled{% endif %}>
+            {% if product.stock == 0 %}
+              <i class="bi bi-x-circle me-1"></i> Out of Stock
+            {% else %}
+              <i class="bi bi-bag-plus me-1"></i> Add to Cart
+            {% endif %}
+          </button>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="text-center py-6">
+    <i class="bi bi-search nw-empty-icon"></i>
+    <p class="nw-empty-text">No pieces found. <a href="{{ url_for('products') }}">Clear filters</a></p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

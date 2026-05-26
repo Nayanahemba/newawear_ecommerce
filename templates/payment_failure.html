@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Payment Failed — Newawear{% endblock %}
+{% block content %}
+<div class="container py-6 text-center">
+  <div class="nw-status-card failure">
+    <div class="nw-status-icon failure">✗</div>
+    <h2 class="nw-auth-title mt-3">Payment Failed</h2>
+    <p class="nw-body-text mb-4">Your payment was cancelled or could not be processed. Your cart items are still saved.</p>
+    <div class="d-flex justify-content-center gap-3 flex-wrap">
+      <a href="{{ url_for('checkout') }}" class="btn nw-btn-primary px-5">Try Again</a>
+      <a href="{{ url_for('cart_view') }}" class="btn nw-btn-outline px-5">Back to Cart</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

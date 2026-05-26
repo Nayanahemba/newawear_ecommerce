@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}{{ code }} — Newawear{% endblock %}
+{% block content %}
+<div class="container py-6 text-center">
+  <div class="nw-status-card">
+    <div class="nw-error-code">{{ code }}</div>
+    <h2 class="nw-auth-title mt-2">{{ message }}</h2>
+    <a href="{{ url_for('index') }}" class="btn nw-btn-primary px-5 mt-4">Go Home</a>
+  </div>
+</div>
+{% endblock %}

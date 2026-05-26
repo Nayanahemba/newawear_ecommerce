@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}Login — Newawear{% endblock %}
+
+{% block content %}
+<div class="nw-auth-page">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-5">
+        <div class="nw-auth-card">
+          <div class="text-center mb-4">
+            <span class="nw-auth-icon">❀</span>
+            <h2 class="nw-auth-title">Welcome Back</h2>
+            <p class="nw-auth-sub">Sign in to your Newawear account</p>
+          </div>
+
+          <form id="login-form" method="POST" action="{{ url_for('login') }}" novalidate>
+            <div class="mb-3">
+              <label class="nw-label" for="email">Email Address</label>
+              <input type="email" id="email" name="email" class="form-control nw-input"
+                     value="{{ request.form.get('email', '') }}" placeholder="you@example.com" required>
+              <div class="nw-field-error" id="email-error"></div>
+            </div>
+            <div class="mb-4">
+              <label class="nw-label" for="password">Password</label>
+              <div class="nw-input-group">
+                <input type="password" id="password" name="password" class="form-control nw-input"
+                       placeholder="••••••••" required>
+                <button type="button" class="nw-eye-btn" onclick="togglePassword('password')">
+                  <i class="bi bi-eye" id="password-eye"></i>
+                </button>
+              </div>
+              <div class="nw-field-error" id="password-error"></div>
+            </div>
+            <button type="submit" class="btn nw-btn-primary w-100 btn-lg">
+              Sign In
+            </button>
+          </form>
+
+          <p class="text-center mt-4 nw-auth-switch">
+            Don't have an account? <a href="{{ url_for('register') }}">Create one</a>
+          </p>
+          <p class="text-center nw-auth-switch">
+            Admin? <a href="{{ url_for('login') }}">Use admin credentials</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('login-form').addEventListener('submit', function(e) {
+  let valid = true;
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+
+  document.getElementById('email-error').textContent = '';
+  document.getElementById('password-error').textContent = '';
+
+  if (!email || !/^[\w.+-]+@[\w-]+\.[a-z]{2,}$/i.test(email)) {
+    document.getElementById('email-error').textContent = 'Please enter a valid email address.';
+    valid = false;
+  }
+  if (!password || password.length < 6) {
+    document.getElementById('password-error').textContent = 'Password must be at least 6 characters.';
+    valid = false;
+  }
+  if (!valid) e.preventDefault();
+});
+
+function togglePassword(id) {
+  const input = document.getElementById(id);
+  const icon = document.getElementById(id + '-eye');
+  if (input.type === 'password') {
+    input.type = 'text';
+    icon.className = 'bi bi-eye-slash';
+  } else {
+    input.type = 'password';
+    icon.className = 'bi bi-eye';
+  }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Payment Successful — Newawear{% endblock %}
+{% block content %}
+<div class="container py-6 text-center">
+  <div class="nw-status-card success">
+    <div class="nw-status-icon">✓</div>
+    <h2 class="nw-auth-title mt-3">Payment Successful!</h2>
+    <p class="nw-body-text mb-1">Your order <strong>#{{ order.id }}</strong> has been confirmed.</p>
+    <p class="nw-body-text mb-4">Transaction ID: <code>{{ order.transaction_uuid[:18] }}…</code></p>
+    <p class="nw-body-text mb-4">Total paid: <strong>NPR {{ "%.0f"|format(order.total_amount) }}</strong></p>
+    <p class="nw-body-text mb-4">Thank you for celebrating Newari heritage with us! 🎉</p>
+    <a href="{{ url_for('products') }}" class="btn nw-btn-primary px-5">Continue Shopping</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Redirecting to eSewa…{% endblock %}
+{% block content %}
+<div class="container py-6 text-center">
+  <div class="nw-redirect-card">
+    <div class="nw-spinner mb-4"></div>
+    <h4 class="nw-auth-title">Redirecting to eSewa…</h4>
+    <p class="nw-body-text">Please wait while we connect you to secure payment.</p>
+    <form id="esewa-form" method="POST" action="{{ endpoint }}">
+      {% for key, value in params.items() %}
+      <input type="hidden" name="{{ key }}" value="{{ value }}">
+      {% endfor %}
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  setTimeout(() => document.getElementById('esewa-form').submit(), 1000);
+</script>
+{% endblock %}

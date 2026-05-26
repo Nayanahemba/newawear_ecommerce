@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% block title %}Register — Newawear{% endblock %}
+
+{% block content %}
+<div class="nw-auth-page">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-5">
+        <div class="nw-auth-card">
+          <div class="text-center mb-4">
+            <span class="nw-auth-icon">❀</span>
+            <h2 class="nw-auth-title">Join Newawear</h2>
+            <p class="nw-auth-sub">Create your account to start shopping</p>
+          </div>
+
+          <form id="register-form" method="POST" action="{{ url_for('register') }}" novalidate>
+            <div class="mb-3">
+              <label class="nw-label" for="name">Full Name</label>
+              <input type="text" id="name" name="name" class="form-control nw-input"
+                     value="{{ name if name is defined else '' }}"
+                     placeholder="Sita Maharjan" required>
+              <div class="nw-field-error" id="name-error"></div>
+            </div>
+            <div class="mb-3">
+              <label class="nw-label" for="email">Email Address</label>
+              <input type="email" id="email" name="email" class="form-control nw-input"
+                     value="{{ email if email is defined else '' }}"
+                     placeholder="you@example.com" required>
+              <div class="nw-field-error" id="email-error"></div>
+            </div>
+            <div class="mb-3">
+              <label class="nw-label" for="password">Password</label>
+              <div class="nw-input-group">
+                <input type="password" id="password" name="password" class="form-control nw-input"
+                       placeholder="At least 6 characters" required>
+                <button type="button" class="nw-eye-btn" onclick="togglePassword('password')">
+                  <i class="bi bi-eye" id="password-eye"></i>
+                </button>
+              </div>
+              <div class="nw-password-strength mt-1">
+                <div class="nw-strength-bar" id="strength-bar"></div>
+              </div>
+              <div class="nw-field-error" id="password-error"></div>
+            </div>
+            <div class="mb-4">
+              <label class="nw-label" for="confirm_password">Confirm Password</label>
+              <div class="nw-input-group">
+                <input type="password" id="confirm_password" name="confirm_password"
+                       class="form-control nw-input" placeholder="Repeat password" required>
+                <button type="button" class="nw-eye-btn" onclick="togglePassword('confirm_password')">
+                  <i class="bi bi-eye" id="confirm_password-eye"></i>
+                </button>
+              </div>
+              <div class="nw-field-error" id="confirm-error"></div>
+            </div>
+            <button type="submit" class="btn nw-btn-primary w-100 btn-lg">
+              Create Account
+            </button>
+          </form>
+
+          <p class="text-center mt-4 nw-auth-switch">
+            Already have an account? <a href="{{ url_for('login') }}">Sign in</a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function togglePassword(id) {
+  const input = document.getElementById(id);
+  const icon  = document.getElementById(id + '-eye');
+  input.type  = input.type === 'password' ? 'text' : 'password';
+  icon.className = input.type === 'password' ? 'bi bi-eye' : 'bi bi-eye-slash';
+}
+
+// Password strength
+document.getElementById('password').addEventListener('input', function() {
+  const val = this.value;
+  const bar = document.getElementById('strength-bar');
+  let score = 0;
+  if (val.length >= 6)  score++;
+  if (val.length >= 10) score++;
+  if (/[A-Z]/.test(val)) score++;
+  if (/[0-9]/.test(val)) score++;
+  if (/[^A-Za-z0-9]/.test(val)) score++;
+  const colors = ['#e74c3c','#e67e22','#f1c40f','#2ecc71','#27ae60'];
+  bar.style.width = (score * 20) + '%';
+  bar.style.background = colors[score - 1] || '#ddd';
+});
+
+document.getElementById('register-form').addEventListener('submit', function(e) {
+  let valid = true;
+  const clearErr = id => document.getElementById(id).textContent = '';
+  ['name-error','email-error','password-error','confirm-error'].forEach(clearErr);
+
+  const name     = document.getElementById('name').value.trim();
+  const email    = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const confirm  = document.getElementById('confirm_password').value;
+
+  if (!name || name.length < 2) {
+    document.getElementById('name-error').textContent = 'Name must be at least 2 characters.';
+    valid = false;
+  }
+  if (!email || !/^[\w.+-]+@[\w-]+\.[a-z]{2,}$/i.test(email)) {
+    document.getElementById('email-error').textContent = 'Please enter a valid email.';
+    valid = false;
+  }
+  if (!password || password.length < 6) {
+    document.getElementById('password-error').textContent = 'Password must be at least 6 characters.';
+    valid = false;
+  }
+  if (password !== confirm) {
+    document.getElementById('confirm-error').textContent = 'Passwords do not match.';
+    valid = false;
+  }
+  if (!valid) e.preventDefault();
+});
+</script>
+{% endblock %}
